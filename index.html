@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class loan repayment</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F1; --surface:#FFFFFF; --ink:#16302B; --muted:#5B6F6A;
+  --line:#D5DEDB; --paid:#1E7A5E; --paid-soft:#CFE6DC; --empty:#DCE3E1;
+  --danger:#B23A2E; --focus:#2C5BD8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0E1715; --surface:#172422; --ink:#E4EEEB; --muted:#93A8A2;
+    --line:#2A3B38; --paid:#4FC39A; --paid-soft:#1F4A3D; --empty:#24332F;
+    --danger:#F08070; --focus:#8FB0FF; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px; line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+
+.hero{padding:8px 4px 20px}
+.hero p{margin:0;color:var(--muted)}
+.remaining{
+  font-size:clamp(44px,13vw,64px); font-weight:700; line-height:1.05;
+  letter-spacing:-0.02em; font-variant-numeric:tabular-nums; margin:4px 0 6px;
+}
+.sub{font-size:16px}
+.done{color:var(--paid);font-weight:700}
+
+/* One square per class: the loan, made visible */
+.grid{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:18px 0 10px}
+.cell{aspect-ratio:1;border-radius:3px;background:var(--empty)}
+.cell.on{background:var(--paid)}
+.cell.new{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cell.new{animation:none}}
+.legend{font-size:14px;color:var(--muted);margin:0 0 4px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:20px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--muted);font-weight:600}
+label.field{display:block;font-size:15px;color:var(--muted);margin-bottom:6px}
+input[type=date]{
+  width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg);font-size:17px;
+}
+.batches{display:flex;gap:8px;margin-top:14px}
+.batches button{
+  flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);font-weight:600;cursor:pointer;
+}
+.batches button[aria-pressed=true]{background:var(--paid);border-color:var(--paid);color:#fff}
+.add{
+  width:100%;margin-top:14px;min-height:52px;border:0;border-radius:12px;
+  background:var(--ink);color:var(--surface);font-weight:600;font-size:18px;cursor:pointer;
+}
+.add:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.5em;margin:10px 0 0;font-size:15px}
+.msg.err{color:var(--danger)}
+.signin{
+  width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);font-weight:600;cursor:pointer;
+}
+.who{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.linkbtn{background:none;border:0;text-decoration:underline;color:var(--muted);cursor:pointer;padding:6px}
+
+.totals{display:flex;gap:8px;margin-top:18px}
+.totals div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.totals b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.totals span{font-size:14px;color:var(--muted)}
+
+.month{font-size:15px;color:var(--muted);font-weight:600;margin:20px 4px 6px}
+ul.log{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+ul.log li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+ul.log li:first-child{border-top:0}
+.d{min-width:84px;font-weight:600}
+.b{flex:1;color:var(--muted)}
+.a{font-variant-numeric:tabular-nums;font-weight:600;color:var(--paid)}
+.x{
+  width:40px;height:40px;border:0;border-radius:10px;background:transparent;
+  color:var(--danger);font-size:22px;cursor:pointer;
+}
+.empty-note{color:var(--muted);text-align:center;padding:24px 8px}
+.loading{color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero" aria-live="polite">
+    <p>Loan left to repay</p>
+    <div class="remaining" id="remaining">৳2,00,000</div>
+    <p class="sub" id="sub"><span class="loading">Loading…</span></p>
+  </section>
+
+  <div class="grid" id="grid" role="img" aria-label="One square for each class paid"></div>
+  <p class="legend">Each square is one class worth ৳2,000.</p>
+
+  <!-- Owner area -->
+  <section class="card" id="ownerCard">
+    <h2>Add a class</h2>
+    <div id="signedOut">
+      <button class="signin" id="signInBtn" type="button">Sign in with Google to add classes</button>
+      <p class="msg" id="authMsg"></p>
+    </div>
+    <div id="signedIn" hidden>
+      <label class="field" for="date">Class date</label>
+      <input type="date" id="date">
+      <div class="batches" role="group" aria-label="Batch">
+        <button type="button" data-batch="Goal 27" aria-pressed="false">Goal 27</button>
+        <button type="button" data-batch="Goal 28" aria-pressed="false">Goal 28</button>
+        <button type="button" data-batch="Goal 29" aria-pressed="false">Goal 29</button>
+      </div>
+      <button class="add" id="addBtn" type="button">Add class</button>
+      <p class="msg" id="msg" role="status"></p>
+      <div class="who"><span id="whoName"></span><button class="linkbtn" id="signOutBtn" type="button">Sign out</button></div>
+    </div>
+  </section>
+
+  <section class="totals" aria-label="Classes per batch">
+    <div><b id="t27">0</b><span>Goal 27</span></div>
+    <div><b id="t28">0</b><span>Goal 28</span></div>
+    <div><b id="t29">0</b><span>Goal 29</span></div>
+  </section>
+
+  <section id="log" aria-label="Class record"></section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+/* ---- Settings ---- */
+const firebaseConfig = {
+  apiKey: "AIzaSyC00FFcd8nIpEvAVuY-DKseAS-ls4Q5aUM",
+  authDomain: "boardrepayment.firebaseapp.com",
+  projectId: "boardrepayment",
+  storageBucket: "boardrepayment.firebasestorage.app",
+  messagingSenderId: "486730330786",
+  appId: "1:486730330786:web:0f78ce4473f5d1a0201dfb"
+};
+const OWNER_EMAIL = "mahfujrahat13@gmail.com"; // must match firestore.rules exactly
+const LOAN = 200000;
+const PER_CLASS = 2000;
+const TOTAL_CLASSES = LOAN / PER_CLASS;
+const BATCHES = ["Goal 27", "Goal 28", "Goal 29"];
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+let entries = [];
+let isOwner = false;
+let batch = null;
+let firstRender = true;
+
+/* ---- Helpers ---- */
+const tk = n => "৳" + Number(n).toLocaleString("en-IN");
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtDay = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+const fmtMonth = key => { const [y, m] = key.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
+
+function buildGrid() {
+  const g = $("grid"); g.innerHTML = "";
+  for (let i = 0; i < TOTAL_CLASSES; i++) { const c = document.createElement("div"); c.className = "cell"; g.appendChild(c); }
+}
+
+/* ---- Render ---- */
+function render() {
+  const paid = entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const left = Math.max(0, LOAN - paid), count = entries.length;
+  $("remaining").textContent = tk(left);
+  if (left === 0) {
+    $("sub").innerHTML = `<span class="done">Loan fully repaid</span> through ${count} classes.`;
+  } else {
+    const toGo = Math.ceil(left / PER_CLASS);
+    $("sub").textContent = `${tk(paid)} repaid from ${tk(LOAN)} in ${count} ${count === 1 ? "class" : "classes"}. ${toGo} more ${toGo === 1 ? "class" : "classes"} to go.`;
+  }
+
+  const cells = $("grid").children, filled = Math.min(TOTAL_CLASSES, Math.floor(paid / PER_CLASS));
+  for (let i = 0; i < cells.length; i++) {
+    const on = i < filled, was = cells[i].classList.contains("on");
+    cells[i].classList.toggle("on", on);
+    if (on && !was && !firstRender) { cells[i].classList.remove("new"); void cells[i].offsetWidth; cells[i].classList.add("new"); }
+  }
+
+  const n = b => entries.filter(e => e.batch === b).length;
+  $("t27").textContent = n("Goal 27"); $("t28").textContent = n("Goal 28"); $("t29").textContent = n("Goal 29");
+
+  const log = $("log"); log.innerHTML = "";
+  if (!entries.length) {
+    log.innerHTML = `<p class="empty-note">No classes recorded yet.</p>`;
+  } else {
+    const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date) || (b.ts - a.ts));
+    const groups = new Map();
+    for (const e of sorted) { const k = e.date.slice(0, 7); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+    for (const [k, list] of groups) {
+      const h = document.createElement("div"); h.className = "month"; h.textContent = fmtMonth(k) + " · " + list.length + (list.length === 1 ? " class" : " classes");
+      const ul = document.createElement("ul"); ul.className = "log";
+      for (const e of list) {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="d"></span><span class="b"></span><span class="a"></span>`;
+        li.querySelector(".d").textContent = fmtDay(e.date);
+        li.querySelector(".b").textContent = e.batch;
+        li.querySelector(".a").textContent = "−" + tk(e.amount);
+        if (isOwner) {
+          const x = document.createElement("button");
+          x.className = "x"; x.type = "button"; x.textContent = "×";
+          x.setAttribute("aria-label", `Remove ${e.batch} class on ${fmtDay(e.date)}`);
+          x.addEventListener("click", () => removeEntry(e));
+          li.appendChild(x);
+        }
+        ul.appendChild(li);
+      }
+      log.append(h, ul);
+    }
+  }
+  firstRender = false;
+}
+
+/* ---- Data ---- */
+const q = query(collection(db, "classes"), orderBy("date", "desc"));
+onSnapshot(q, snap => {
+  entries = snap.docs.map(d => {
+    const v = d.data();
+    return { id: d.id, date: v.date, batch: v.batch, amount: v.amount, ts: v.createdAt?.toMillis?.() || 0 };
+  });
+  render();
+}, err => {
+  $("sub").textContent = "Could not load the record. Check your connection and refresh.";
+  console.error(err);
+});
+
+async function addEntry() {
+  const date = $("date").value, msg = $("msg");
+  msg.className = "msg"; msg.textContent = "";
+  if (!date) { msg.className = "msg err"; msg.textContent = "Pick a date first."; return; }
+  if (!batch) { msg.className = "msg err"; msg.textContent = "Tap Goal 27, 28 or 29."; return; }
+  const left = LOAN - entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  if (left <= 0) { msg.className = "msg err"; msg.textContent = "The loan is already fully repaid."; return; }
+  $("addBtn").disabled = true;
+  try {
+    await addDoc(collection(db, "classes"), { date, batch, amount: PER_CLASS, createdAt: serverTimestamp() });
+    msg.textContent = `Added ${batch} class on ${fmtDay(date)}.`;
+  } catch (e) {
+    console.error(e);
+    msg.className = "msg err"; msg.textContent = "Could not save. Make sure you are signed in with the owner account.";
+  } finally { $("addBtn").disabled = false; }
+}
+
+async function removeEntry(e) {
+  if (!confirm(`Remove the ${e.batch} class on ${fmtDay(e.date)}? ${tk(e.amount)} goes back onto the balance.`)) return;
+  try { await deleteDoc(doc(db, "classes", e.id)); }
+  catch (err) { console.error(err); alert("Could not remove it. Check you are signed in as the owner."); }
+}
+
+/* ---- Auth ---- */
+$("signInBtn").addEventListener("click", async () => {
+  $("authMsg").textContent = "";
+  const provider = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, provider); }
+  catch (e) {
+    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+      try { await signInWithRedirect(auth, provider); } catch (e2) { $("authMsg").textContent = "Sign-in failed. Try again."; }
+    } else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+      $("authMsg").className = "msg err"; $("authMsg").textContent = "Sign-in failed. Try again.";
+    }
+  }
+});
+$("signOutBtn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, user => {
+  const owner = !!user && user.email === OWNER_EMAIL;
+  isOwner = owner;
+  $("signedIn").hidden = !owner;
+  $("signedOut").hidden = owner;
+  if (user && !owner) {
+    $("authMsg").className = "msg err";
+    $("authMsg").textContent = `${user.email} is not the owner account. Viewing only.`;
+    signOut(auth);
+  }
+  if (owner) $("whoName").textContent = "Signed in as " + user.email;
+  render();
+});
+
+/* ---- Form wiring ---- */
+document.querySelectorAll(".batches button").forEach(b => b.addEventListener("click", () => {
+  batch = b.dataset.batch;
+  document.querySelectorAll(".batches button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+}));
+$("addBtn").addEventListener("click", addEntry);
+$("date").value = today();
+buildGrid();
+render();
+</script>
+</body>
+</html>
