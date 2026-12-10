@@ -58,9 +58,9 @@ input[type=date]{
   width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);
   border-radius:10px;background:var(--bg);font-size:17px;
 }
-.batches{display:flex;gap:8px;margin-top:14px}
+.batches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .batches button{
-  flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;
+  min-height:48px;border:1px solid var(--line);border-radius:10px;padding:6px 4px;line-height:1.25;
   background:var(--bg);font-weight:600;cursor:pointer;
 }
 .batches button[aria-pressed=true]{background:var(--paid);border-color:var(--paid);color:#fff}
@@ -78,8 +78,8 @@ input[type=date]{
 .who{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .linkbtn{background:none;border:0;text-decoration:underline;color:var(--muted);cursor:pointer;padding:6px}
 
-.totals{display:flex;gap:8px;margin-top:18px}
-.totals div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.totals div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .totals b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .totals span{font-size:14px;color:var(--muted)}
 
@@ -123,6 +123,9 @@ ul.log li:first-child{border-top:0}
         <button type="button" data-batch="Goal 27" aria-pressed="false">Goal 27</button>
         <button type="button" data-batch="Goal 28" aria-pressed="false">Goal 28</button>
         <button type="button" data-batch="Goal 29" aria-pressed="false">Goal 29</button>
+        <button type="button" data-batch="HSC 27 Problem Solving" aria-pressed="false">HSC 27<br>Problem Solving</button>
+        <button type="button" data-batch="HSC 28 Problem Solving" aria-pressed="false">HSC 28<br>Problem Solving</button>
+        <button type="button" data-batch="HSC 29 Problem Solving" aria-pressed="false">HSC 29<br>Problem Solving</button>
       </div>
       <button class="add" id="addBtn" type="button">Add class</button>
       <p class="msg" id="msg" role="status"></p>
@@ -131,9 +134,12 @@ ul.log li:first-child{border-top:0}
   </section>
 
   <section class="totals" aria-label="Classes per batch">
-    <div><b id="t27">0</b><span>Goal 27</span></div>
-    <div><b id="t28">0</b><span>Goal 28</span></div>
-    <div><b id="t29">0</b><span>Goal 29</span></div>
+    <div><b id="t0">0</b><span>Goal 27</span></div>
+    <div><b id="t1">0</b><span>Goal 28</span></div>
+    <div><b id="t2">0</b><span>Goal 29</span></div>
+    <div><b id="t3">0</b><span>HSC 27 Problem Solving</span></div>
+    <div><b id="t4">0</b><span>HSC 28 Problem Solving</span></div>
+    <div><b id="t5">0</b><span>HSC 29 Problem Solving</span></div>
   </section>
 
   <section id="log" aria-label="Class record"></section>
@@ -159,7 +165,7 @@ const OWNER_EMAIL = "mahfujrahat13@gmail.com"; // must match firestore.rules exa
 const LOAN = 200000;
 const PER_CLASS = 2000;
 const TOTAL_CLASSES = LOAN / PER_CLASS;
-const BATCHES = ["Goal 27", "Goal 28", "Goal 29"];
+const BATCHES = ["Goal 27", "Goal 28", "Goal 29", "HSC 27 Problem Solving", "HSC 28 Problem Solving", "HSC 29 Problem Solving"];
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -202,7 +208,7 @@ function render() {
   }
 
   const n = b => entries.filter(e => e.batch === b).length;
-  $("t27").textContent = n("Goal 27"); $("t28").textContent = n("Goal 28"); $("t29").textContent = n("Goal 29");
+  BATCHES.forEach((b, i) => { $("t" + i).textContent = n(b); });
 
   const log = $("log"); log.innerHTML = "";
   if (!entries.length) {
@@ -252,7 +258,7 @@ async function addEntry() {
   const date = $("date").value, msg = $("msg");
   msg.className = "msg"; msg.textContent = "";
   if (!date) { msg.className = "msg err"; msg.textContent = "Pick a date first."; return; }
-  if (!batch) { msg.className = "msg err"; msg.textContent = "Tap Goal 27, 28 or 29."; return; }
+  if (!batch) { msg.className = "msg err"; msg.textContent = "Pick a class type first."; return; }
   const left = LOAN - entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
   if (left <= 0) { msg.className = "msg err"; msg.textContent = "The loan is already fully repaid."; return; }
   $("addBtn").disabled = true;
